@@ -58,7 +58,7 @@ func (s *Server) Serve() error {
 		Inet4Address:             s.Inet4Address,
 		Inet6Address:             s.Inet6Address,
 		MTU:                      s.MTU,
-		GSO:                      true,
+		GSO:                      false,
 		AutoRoute:                s.AutoRoute,
 		StrictRoute:              s.StructRoute,
 		Inet4RouteAddress:        s.Inet4RouteAddress,

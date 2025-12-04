@@ -1,0 +1,35 @@
+tls:
+  cert: /Users/mac/Documents/docker/hysteria/my.cert
+  key: /Users/mac/Documents/docker/hysteria/my.key
+
+auth:
+  type: password
+  password: 111111
+
+quic:
+  initStreamReceiveWindow: 8388608 
+  maxStreamReceiveWindow: 8388608 
+  initConnReceiveWindow: 20971520 
+  maxConnReceiveWindow: 20971520 
+  maxIdleTimeout: 30s 
+  maxIncomingStreams: 8192  # 增加最大流数量，支持 TUN 接口的大量并发连接（默认 1024，TUN 模式建议 4096-8192）
+  disablePathMTUDiscovery: false
+
+resolver:
+  type: udp
+  tcp:
+    addr: 8.8.8.8:53
+    timeout: 4s
+  udp:
+    addr: 8.8.8.8:53
+    timeout: 5s
+  tls:
+    addr: 1.1.1.1:853
+    timeout: 10s
+    sni: cloudflare-dns.com
+    insecure: false
+  https:
+    addr: https://cloudflare-dns.com/dns-query
+    timeout: 5s
+    sni: cloudflare-dns.com
+    insecure: false

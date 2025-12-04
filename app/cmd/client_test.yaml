@@ -1,24 +1,25 @@
-server: example.com
+server: localhost
 
-auth: weak_ahh_password
+auth: 111111
 
 transport:
   type: udp
   udp:
     hopInterval: 30s
 
-obfs:
-  type: salamander
-  salamander:
-    password: cry_me_a_r1ver
+#obfs:
+#  type: salamander
+#  salamander:
+#    password: cry_me_a_r1ver
 
 tls:
-  sni: another.example.com
+#  sni: another.example.com
   insecure: true
-  pinSHA256: 114515DEADBEEF
-  ca: custom_ca.crt
-  clientCertificate: client.crt
-  clientKey: client.key
+  sniGuard: disable
+#  pinSHA256: 114515DEADBEEF
+#  ca: custom_ca.crt
+#  clientCertificate: client.crt
+#  clientKey: client.key
 
 quic:
   initStreamReceiveWindow: 1145141
@@ -28,60 +29,85 @@ quic:
   maxIdleTimeout: 10s
   keepAlivePeriod: 4s
   disablePathMTUDiscovery: true
-  sockopts:
-    bindInterface: eth0
-    fwmark: 1234
-    fdControlUnixSocket: test.sock
+#  sockopts:
+#    bindInterface: utun9
+#    fwmark: 1234
+#    fdControlUnixSocket: test.sock
 
-bandwidth:
-  up: 200 mbps
-  down: 1 gbps
+#bandwidth:
+#  up: 200 mbps
+#  down: 1 gbps
+#
+#fastOpen: true
+#
+#lazy: true
 
-fastOpen: true
+#socks5:
+#  listen: 127.0.0.1:1080
+#  username: anon
+#  password: bro
+#  disableUDP: true
 
-lazy: true
-
-socks5:
-  listen: 127.0.0.1:1080
-  username: anon
-  password: bro
-  disableUDP: true
-
-http:
-  listen: 127.0.0.1:8080
-  username: qqq
-  password: bruh
-  realm: martian
-
-tcpForwarding:
-  - listen: 127.0.0.1:8088
-    remote: internal.example.com:80
-
-udpForwarding:
-  - listen: 127.0.0.1:5353
-    remote: internal.example.com:53
-    timeout: 50s
-
-tcpTProxy:
-  listen: 127.0.0.1:2500
-
-udpTProxy:
-  listen: 127.0.0.1:2501
-  timeout: 20s
-
-tcpRedirect:
-  listen: 127.0.0.1:3500
+#http:
+#  listen: 127.0.0.1:8080
+#  username: qqq
+#  password: bruh
+#  realm: martian
+#
+#tcpForwarding:
+#  - listen: 127.0.0.1:8088
+#    remote: internal.example.com:80
+#
+#udpForwarding:
+#  - listen: 127.0.0.1:5353
+#    remote: internal.example.com:53
+#    timeout: 50s
+#
+#tcpTProxy:
+#  listen: 127.0.0.1:2500
+#
+#udpTProxy:
+#  listen: 127.0.0.1:2501
+#  timeout: 20s
+#
+#tcpRedirect:
+#  listen: 127.0.0.1:3500
 
 tun:
-  name: "hytun"
+  name: "utun9"
   mtu: 1500
   timeout: 1m
   address:
-    ipv4: 100.100.100.101/30
-    ipv6: 2001::ffff:ffff:ffff:fff1/126
+    ipv4: "172.18.0.1/30"
+    ipv6: "fdfe:dcba:9876::1/126"
   route:
-    strict: true
-    ipv4: [ 0.0.0.0/0 ]
-    ipv6: [ "2000::/3" ]
-    ipv4Exclude: [ 192.0.2.1/32 ]
-    ipv6Exclude: [ "2001:db8::1/128" ]
+    strict: false
+    ipv4:
+      - "0.0.0.0/0"  # 将所有 IPv4 流量路由到 TUN 接口
+    ipv6:
+      - "::/0"  # 将所有 IPv6 流量路由到 TUN 接口（可选）
+    # 排除本地网络和私有地址，减少不必要的 UDP 会话
+    ipv4Exclude:
+      - "127.0.0.0/8"      # 本地回环
+      - "169.254.0.0/16"   # 链路本地地址
+      - "224.0.0.0/4"      # 多播地址
+      - "255.255.255.255/32"  # 广播地址
+      # 排除私有网络
+      - "192.168.0.0/16"   # 私有网络
+      - "10.0.0.0/8"       # 私有网络
+      - "172.16.0.0/12"    # 私有网络
+      # 排除常用公共 DNS 服务器，确保 DNS 查询不被代理
+      - "223.5.5.5/32"     # 阿里云 DNS
+      - "223.6.6.6/32"     # 阿里云 DNS
+      - "8.8.8.8/32"       # Google DNS
+      - "8.8.4.4/32"       # Google DNS
+      - "1.1.1.1/32"       # Cloudflare DNS
+      - "1.0.0.1/32"       # Cloudflare DNS
+      - "114.114.114.114/32"  # 114 DNS
+      - "114.114.115.115/32"  # 114 DNS
+    ipv6Exclude:
+      - "::1/128"          # IPv6 本地回环
+      - "fe80::/10"       # 链路本地地址
+      - "ff00::/8"        # IPv6 多播地址
+      # 根据实际网络环境添加以下排除规则（取消注释）：
+      - "fc00::/7"       # 唯一本地地址 (ULA)
